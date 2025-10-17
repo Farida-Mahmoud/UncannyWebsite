@@ -1,0 +1,29 @@
+<section class="py-5">
+  <div class="container" style="max-width:1000px;">
+    <header class="text-center mb-4">
+      <h2 class="fw-bold text-primary">Browse by Subcategory</h2>
+      <p class="text-muted">Subcategories are grouped under their categories as configured by the admin.</p>
+    </header>
+
+    <div *ngIf="loading()" class="text-center text-muted">Loading subcategories...</div>
+    <div *ngIf="!loading() && groups().length === 0" class="text-center text-muted">No subcategories available.</div>
+
+    <div *ngFor="let g of groups()" class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center rounded-top-4">
+        <div class="fw-semibold">{{ g.categoryName }}</div>
+        <a *ngIf="g.categoryId" [routerLink]="'/user/products'" [queryParams]="{ categoryId: g.categoryId }" class="small text-decoration-none">View all in {{ g.categoryName }}</a>
+      </div>
+
+      <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+          <a *ngFor="let s of g.items"
+             [routerLink]="'/user/products'"
+             [queryParams]="{ categoryId: s.categoryId, subcategoryId: s.id }"
+             class="badge bg-light text-dark border rounded-pill px-3 py-2">
+           {{ s.name }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

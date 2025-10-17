@@ -1,0 +1,180 @@
+<section class="dashboard py-4">
+  <div class="container">
+    <!-- Header -->
+    <header class="dashboard__header mb-4">
+      <div>
+        <h1 class="dashboard__title">Manage Subcategories</h1>
+        <p class="dashboard__subtitle">View and manage subcategories</p>
+      </div>
+      <nav>
+        <a [routerLink]="'/admin/dashboard-home'" class="btn-secondary btn-back">
+          Back to Dashboard
+        </a>
+      </nav>
+    </header>
+
+    <!-- Panel -->
+    <section
+      class="dashboard__panel p-4 rounded-4"
+      style="
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        border: 1px solid rgba(123, 178, 255, 0.15);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      "
+    >
+      <h4 class="section-title mb-3">Existing Subcategories</h4>
+
+      <!-- Loading / Empty States -->
+      <div *ngIf="loading()" class="text-center text-muted py-3">Loading subcategories...</div>
+      <div *ngIf="!loading() && items().length === 0" class="text-center text-muted py-3">
+        No subcategories found
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex align-items-center gap-2 mb-3" *ngIf="!loading()">
+        <button
+          class="btn btn-outline-primary px-4 py-2"
+          style="border-color: var(--brand); color: var(--brand);"
+          (click)="load()"
+          [disabled]="loading()"
+        >
+          Refresh
+        </button>
+      </div>
+
+      <!-- Create Subcategory Form -->
+      <form
+        class="row g-2 align-items-center mb-4"
+        (ngSubmit)="add({ name: createName.value, slug: createSlug.value, categoryId: createCategoryId.value })"
+      >
+        <div class="col-md-4">
+          <input
+            #createName
+            type="text"
+            class="form-control bg-transparent text-white border border-secondary"
+            placeholder="Name"
+            required
+          />
+        </div>
+        <div class="col-md-4">
+          <input
+            #createSlug
+            type="text"
+            class="form-control bg-transparent text-white border border-secondary"
+            placeholder="Slug (optional)"
+          />
+        </div>
+        <div class="col-md-3">
+          <select
+            #createCategoryId
+            class="form-select bg-transparent text-white border border-secondary"
+          >
+            <option value="">Select category</option>
+            <option *ngFor="let c of categories()" [value]="c.id || c._id">
+              {{ c.name || c.slug || (c.id || c._id) }}
+            </option>
+          </select>
+        </div>
+        <div class="col-md-1 text-md-end">
+          <button
+            type="submit"
+            class="btn w-100"
+            style="
+              background: linear-gradient(180deg, var(--brand), var(--brand-2));
+              color: white;
+              border: none;
+            "
+            [disabled]="!createName.value || !createCategoryId.value"
+          >
+            Add
+          </button>
+        </div>
+      </form>
+
+      <!-- Subcategory List -->
+      <div *ngIf="!loading() && items().length > 0" class="table-responsive">
+        <table
+          class="table align-middle table-bordered text-white"
+          style="
+            background: linear-gradient(180deg, var(--panel), var(--panel-2));
+            border-color: rgba(123, 178, 255, 0.15);
+          "
+        >
+          <thead
+            style="
+              background: rgba(91, 140, 255, 0.12);
+              color: var(--brand-2);
+            "
+          >
+            <tr>
+              <th>Name</th>
+              <th>Slug</th>
+              <th>Category</th>
+              <th>Update</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items()">
+              <td>
+                <input
+                  #nameRef
+                  type="text"
+                  class="form-control form-control-sm bg-transparent text-white border-secondary"
+                  [value]="item.name"
+                />
+              </td>
+              <td>
+                <input
+                  #slugRef
+                  type="text"
+                  class="form-control form-control-sm bg-transparent text-white border-secondary"
+                  [value]="item.slug"
+                />
+              </td>
+              <td>
+                <select
+                  #catRef
+                  class="form-select form-select-sm bg-transparent text-white border-secondary"
+                  [value]="item.categoryId || ''"
+                >
+                  <option value="">Select category</option>
+                  <option *ngFor="let c of categories()" [value]="c.id || c._id">
+                    {{ c.name || c.slug || (c.id || c._id) }}
+                  </option>
+                </select>
+                <small class="text-muted d-block mt-1">
+                  Selected: {{ getCategoryName(catRef.value) || '—' }}
+                </small>
+              </td>
+              <td>
+                <button
+                  class="btn btn-sm w-100"
+                  style="
+                    background: linear-gradient(180deg, var(--brand), var(--brand-2));
+                    color: white;
+                    border: none;
+                  "
+                  (click)="update(item.id!, { name: nameRef.value, slug: slugRef.value, categoryId: catRef.value })"
+                  [disabled]="loading() || !catRef.value"
+                >
+                  Update
+                </button>
+              </td>
+              <td>
+                <button
+                  class="btn btn-sm btn-danger w-100"
+                  style="background: #d9534f; border: none;"
+                  (click)="remove(item.id!)"
+                  [disabled]="loading()"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>

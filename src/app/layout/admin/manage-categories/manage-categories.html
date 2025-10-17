@@ -1,0 +1,153 @@
+<section class="dashboard py-4">
+  <div class="container">
+    <!-- Header -->
+    <header class="dashboard__header mb-4">
+      <div>
+        <h1 class="dashboard__title">Manage Categories</h1>
+        <p class="dashboard__subtitle">View categories list</p>
+      </div>
+      <nav>
+        <a [routerLink]="'/admin/dashboard-home'" class="btn-secondary btn-back">
+          Back to Dashboard
+        </a>
+      </nav>
+    </header>
+
+    <!-- Panel -->
+    <section
+      class="dashboard__panel p-4 rounded-4"
+      style="
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        border: 1px solid rgba(123, 178, 255, 0.15);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      "
+    >
+      <h4 class="section-title mb-3">Existing Categories</h4>
+
+      <!-- Loading / Empty States -->
+      <div *ngIf="loading()" class="text-center text-muted py-3">Loading categories...</div>
+      <div *ngIf="!loading() && items().length === 0" class="text-center text-muted py-3">
+        No categories found
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex align-items-center gap-2 mb-3" *ngIf="!loading()">
+        <button
+          class="btn btn-outline-primary px-4 py-2"
+          style="border-color: var(--brand); color: var(--brand);"
+          (click)="load()"
+          [disabled]="loading()"
+        >
+          Refresh
+        </button>
+      </div>
+
+      <!-- Create Category Form -->
+      <form
+        class="row g-2 align-items-center mb-4"
+        (ngSubmit)="add({ name: createName.value, slug: createSlug.value })"
+      >
+        <div class="col-md-5">
+          <input
+            #createName
+            type="text"
+            class="form-control bg-transparent text-white border border-secondary"
+            placeholder="Category Name"
+            required
+          />
+        </div>
+        <div class="col-md-5">
+          <input
+            #createSlug
+            type="text"
+            class="form-control bg-transparent text-white border border-secondary"
+            placeholder="Slug (optional)"
+          />
+        </div>
+        <div class="col-md-2 text-md-end">
+          <button
+            type="submit"
+            class="btn btn-success w-100"
+            style="
+              background: linear-gradient(180deg, var(--brand), var(--brand-2));
+              border: none;
+              color: white;
+            "
+            [disabled]="loading()"
+          >
+            Add Category
+          </button>
+        </div>
+      </form>
+
+      <!-- Category List -->
+      <div *ngIf="!loading() && items().length > 0" class="table-responsive">
+        <table
+          class="table align-middle table-bordered text-white"
+          style="
+            background: linear-gradient(180deg, var(--panel), var(--panel-2));
+            border-color: rgba(123, 178, 255, 0.15);
+          "
+        >
+          <thead
+            style="
+              background: rgba(91, 140, 255, 0.12);
+              color: var(--brand-2);
+            "
+          >
+            <tr>
+              <th style="width: 35%">Name</th>
+              <th style="width: 35%">Slug</th>
+              <th style="width: 15%">Update</th>
+              <th style="width: 15%">Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items()">
+              <td>
+                <input
+                  #nameRef
+                  type="text"
+                  class="form-control form-control-sm bg-transparent text-white border-secondary"
+                  [value]="item.name"
+                />
+              </td>
+              <td>
+                <input
+                  #slugRef
+                  type="text"
+                  class="form-control form-control-sm bg-transparent text-white border-secondary"
+                  [value]="item.slug"
+                />
+              </td>
+              <td>
+                <button
+                  class="btn btn-sm w-100"
+                  style="
+                    background: linear-gradient(180deg, var(--brand), var(--brand-2));
+                    color: white;
+                    border: none;
+                  "
+                  (click)="update(item.id!, { name: nameRef.value, slug: slugRef.value })"
+                  [disabled]="loading()"
+                >
+                  Update
+                </button>
+              </td>
+              <td>
+                <button
+                  class="btn btn-sm btn-danger w-100"
+                  style="background: #d9534f; border: none;"
+                  (click)="remove(item.id!)"
+                  [disabled]="loading()"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,167 @@
+.dashboard {
+  --bg: #0b1220;
+  --panel: #121a2b;
+  --panel-2: #0e1626;
+  --text: #ffffff; /* pure white text */
+  --muted: #d9d9d9; /* light gray for subtle text */
+  --brand: #5b8cff;
+  --brand-2: #7acfff;
+  --ring: rgba(123, 178, 255, 0.45);
+
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  color: var(--text);
+  background: radial-gradient(1100px 600px at 20% -10%, rgba(91, 140, 255, 0.15), transparent),
+              radial-gradient(900px 500px at 100% 0%, rgba(122, 207, 255, 0.12), transparent),
+              var(--bg);
+  min-height: 100dvh;
+}
+
+/* Header */
+.dashboard__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  color: var(--text);
+}
+
+.dashboard__title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+  color: var(--text);
+}
+
+.dashboard__subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* Section Titles */
+.section-title {
+  margin: 8px 0 10px;
+  font-size: 16px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* Panels */
+.dashboard__panel {
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  border: 1px solid rgba(123, 178, 255, 0.15);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.25);
+  color: var(--text);
+}
+
+/* Buttons */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  border: 1px solid var(--brand);
+  color: #fff; /* white text */
+  background: transparent;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-secondary:hover {
+  transform: translateY(-2px);
+  background: rgba(91, 140, 255, 0.15);
+  box-shadow: 0 10px 24px rgba(91, 140, 255, 0.15);
+}
+
+.btn-back {
+  background: linear-gradient(180deg, rgba(91, 140, 255, 0.12), rgba(91, 140, 255, 0.05));
+  box-shadow: 0 6px 18px rgba(91, 140, 255, 0.15), 0 0 0 3px rgba(123, 178, 255, 0.12) inset;
+  color: #fff;
+}
+
+.btn-back::before {
+  content: '←';
+  font-size: 14px;
+  color: var(--brand-2);
+}
+
+.btn-delete {
+  background: #ff4b4b;
+  color: white;
+}
+
+.btn-delete:hover {
+  background: #ff6e6e;
+}
+
+/* Loading & Empty states */
+.loading,
+.empty {
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 12px;
+}
+
+/* General Buttons */
+button {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-2));
+  color: #fff;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 15px rgba(91, 140, 255, 0.3);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Inputs, Selects, and Tables */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(123, 178, 255, 0.25);
+  background: rgba(10, 16, 28, 0.6);
+  color: var(--text);
+}
+
+table {
+  color: var(--text) !important;
+}
+
+thead th {
+  color: var(--text) !important;
+}
+
+.text-muted {
+  color: var(--muted) !important;
+}
+
+/* Force all text to white */
+.dashboard,
+.dashboard * {
+  color: #ffffff !important;
+}
+
+@media (max-width: 640px) {
+  .dashboard {
+    padding: 16px;
+    gap: 16px;
+  }
+}

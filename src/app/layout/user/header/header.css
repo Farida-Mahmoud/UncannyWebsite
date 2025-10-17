@@ -1,0 +1,38 @@
+/* Nested dropdown (category -> subcategories) */
+.dropdown-submenu {
+  position: relative;
+}
+
+.dropdown-submenu > .dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -0.25rem;
+  margin-left: 0.1rem;
+}
+
+/* Show submenu on hover on large screens */
+@media (min-width: 992px) {
+  .dropdown-submenu:hover > .dropdown-menu {
+    display: block;
+  }
+}
+
+/* Improve pointer affordance for parent */
+.dropdown-submenu > .dropdown-toggle::after {
+  content: "\25B6"; /* triangle right */
+  float: right;
+  margin-left: 0.5rem;
+  font-size: 0.7em;
+}
+.site-header{
+ background: var(--surface);
+ border-bottom: 1px solid var(--border);
+ position: sticky; top: 0; z-index: 50;
+}
+.header-bar{ display:flex; justify-content:space-between; align-items:center; gap:16px; padding:12px 16px; }
+.brand{ font-weight:800; font-size:20px; color: var(--heading); text-decoration:none; letter-spacing:.2px; }
+.main-nav{ display:flex; gap:16px; align-items:center; }
+.nav-link{ color: var(--text); text-decoration:none; font-weight:600; letter-spacing:.3px; text-transform:uppercase; font-size:12px; }
+.nav-link:hover{ text-decoration:underline; }
+.cart-link{ position:relative; padding-right:8px; }
+.cart-badge{ position:absolute; top:-8px; right:-12px; background: var(--danger); color:#fff; border-radius:999px; font-size:12px; padding:2px 6px; }

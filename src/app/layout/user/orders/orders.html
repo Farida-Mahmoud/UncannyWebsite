@@ -1,0 +1,50 @@
+<div class="orders-page">
+  <h2>Active Orders</h2>
+  <div *ngIf="activeOrders().length === 0; else activeList">No active orders.</div>
+  <ng-template #activeList>
+    <div class="order" *ngFor="let o of activeOrders()">
+      <div class="order-header">
+        <span class="order-id">#{{ o.id }}</span>
+        <span class="order-status">{{ o.status }}</span>
+        <span class="order-date">{{ o.date | date:'medium' }}</span>
+      </div>
+      <div class="order-items">
+        <div class="order-item" *ngFor="let it of o.items">
+          <div class="item-info">
+            <span class="name">{{ (it.product?.name || it.product?.title || 'Product') }}</span>
+            <span class="size" *ngIf="it.size">• Size: {{ it.size }}</span>
+            <span class="qty">x{{ it.quantity }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="order-actions" *ngIf="o.status === 'processing'" style="margin-top:8px;">
+        <button class="btn" (click)="cancelOrder(o.id)">Cancel</button>
+      </div>
+    </div>
+  </ng-template>
+
+  <h2 style="margin-top:2rem;">Old Orders</h2>
+  <div *ngIf="oldOrders().length === 0; else oldList">No old orders.</div>
+  <ng-template #oldList>
+    <div class="order" *ngFor="let o of oldOrders()">
+      <div class="order-header">
+        <span class="order-id">#{{ o.id }}</span>
+        <span class="order-status">{{ o.status }}</span>
+        <span class="order-date">{{ o.date | date:'medium' }}</span>
+      </div>
+      <div class="order-actions" style="margin:6px 0;">
+        <button class="btn" (click)="orderAgainAll(o)">Order Again (all items)</button>
+      </div>
+      <div class="order-items">
+        <div class="order-item" *ngFor="let it of o.items">
+          <div class="item-info">
+            <span class="name">{{ (it.product?.name || it.product?.title || 'Product') }}</span>
+            <span class="size" *ngIf="it.size">• Size: {{ it.size }}</span>
+            <span class="qty">x{{ it.quantity }}</span>
+          </div>
+          <button class="btn" [disabled]="!isAvailableProduct(it.product)" (click)="orderAgain(it)">Order Again</button>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,41 @@
+<section class="dashboard">
+  <header class="dashboard__header">
+    <div>
+      <h1 class="dashboard__title">Manage Testimonials</h1>
+      <p class="dashboard__subtitle">View and delete testimonials, filter by date</p>
+    </div>
+    <nav>
+      <a [routerLink]="'/admin/dashboard-home'" class="btn-secondary">Back to Dashboard</a>
+    </nav>
+  </header>
+
+  <section class="dashboard__panel">
+    <h2 class="section-title">Testimonials</h2>
+
+    <div *ngIf="loading()" class="loading">Loading testimonials...</div>
+    <div class="controls" style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem;">
+      <button (click)="load()" [disabled]="loading()">Refresh</button>
+      <label> Sort by
+        <select [value]="sortDir()" (change)="setSortDir($any($event.target).value)" [disabled]="loading()">
+          <option value="desc">Newest first</option>
+          <option value="asc">Oldest first</option>
+        </select>
+      </label>
+    </div>
+
+    <div *ngIf="!loading() && items().length === 0" class="empty">No testimonials found</div>
+
+    <div *ngIf="!loading() && items().length > 0" class="testimonials">
+      <div class="testimonial-card" *ngFor="let t of items()" style="display:grid; gap:.5rem; border-bottom:1px solid rgba(91,140,255,.15); padding:12px 0;">
+        <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+          <strong>{{ t.author || t.user?.name || 'Anonymous' }}</strong>
+          <small style="opacity:.75;">{{ (t.createdAt || t.date) | date:'medium' }}</small>
+        </div>
+        <div>{{ t.message || t.text }}</div>
+        <div style="display:flex; gap:.5rem;">
+          <button class="btn-delete" (click)="remove(t.id || t._id)" [disabled]="loading()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

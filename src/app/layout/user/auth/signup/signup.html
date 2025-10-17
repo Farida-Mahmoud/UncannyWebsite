@@ -1,0 +1,25 @@
+<section style="max-width:420px;margin:0 auto;padding:16px;display:grid;gap:12px;">
+  <h2 style="margin:0;">Sign up</h2>
+  <form (ngSubmit)="submit()" #f="ngForm" style="display:grid;gap:10px;">
+    <label>Name
+      <input name="name" [(ngModel)]="name" type="text" required style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+    </label>
+    <label>Email
+      <input name="email" [(ngModel)]="email" #emailRef="ngModel" type="email" required style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+      <small *ngIf="emailRef.invalid && (emailRef.dirty || emailRef.touched)" style="color:#b45309;display:block;margin-top:4px;">Enter a valid email.</small>
+    </label>
+    <label>Phone number
+      <input name="phoneNumber" [(ngModel)]="phoneNumber" #phoneRef="ngModel" type="tel" required pattern="^\+?[1-9]\d{7,14}$" placeholder="e.g. +201234567890" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+      <small *ngIf="phoneRef.invalid && (phoneRef.dirty || phoneRef.touched)" style="color:#b45309;display:block;margin-top:4px;">Enter a valid phone in international format (e.g., +201234567890).</small>
+    </label>
+    <label>Password
+      <input name="password" [(ngModel)]="password" #passRef="ngModel" type="password" required pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+      <small *ngIf="passRef.invalid && (passRef.dirty || passRef.touched)" style="color:#b45309;display:block;margin-top:4px;">Min 8 chars, include upper, lower, number, and special character.</small>
+    </label>
+    <div *ngIf="error" style="color:#b91c1c;background:#fee2e2;border:1px solid #fecaca;padding:8px 10px;border-radius:6px;">{{ error }}</div>
+    <button type="submit" [disabled]="!f.form.valid" style="padding:10px 14px;border:1px solid #222;border-radius:8px;background:#111;color:#fff;">Create account</button>
+  </form>
+  <div>
+    Already have an account? <a routerLink="/user/login">Login</a>
+  </div>
+</section>

@@ -1,0 +1,132 @@
+<div class="d-flex justify-content-center align-items-center vh-100 bg-light">
+  <div class="card shadow-lg p-4 rounded-4" style="width: 420px;">
+    <h2 class="text-center mb-4 text-primary fw-bold">Create Account</h2>
+
+    <form #signupForm="ngForm" (ngSubmit)="onSubmit(signupForm)" novalidate>
+      <!-- Full Name -->
+      <div class="mb-3">
+        <label for="name" class="form-label fw-semibold">Full Name</label>
+        <input
+          type="text"
+          id="name"
+          class="form-control"
+          placeholder="Enter your name"
+          required
+          name="name"
+          ngModel
+          minlength="2"
+          #name="ngModel"
+          [class.is-invalid]="name.invalid && (name.dirty || name.touched)"
+        />
+        <div class="invalid-feedback" *ngIf="name.errors && (name.dirty || name.touched)">
+          <div *ngIf="name.errors['required']">Name is required.</div>
+          <div *ngIf="name.errors['minlength']">Name must be at least 2 characters.</div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="mb-3">
+        <label for="email" class="form-label fw-semibold">Email address</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control"
+          placeholder="Enter your email"
+          required
+          name="email"
+          ngModel
+          email
+          #email="ngModel"
+          [class.is-invalid]="email.invalid && (email.dirty || email.touched)"
+        />
+        <div class="invalid-feedback" *ngIf="email.errors && (email.dirty || email.touched)">
+          <div *ngIf="email.errors['required']">Email is required.</div>
+          <div *ngIf="email.errors['email']">Enter a valid email.</div>
+        </div>
+      </div>
+
+      <!-- Phone Number -->
+      <div class="mb-3">
+        <label for="phone" class="form-label fw-semibold">Phone Number</label>
+        <input
+          type="tel"
+          id="phone"
+          class="form-control"
+          placeholder="Enter your phone number"
+          name="phone"
+          ngModel
+          pattern="^\+?[0-9]{7,15}$"
+          #phone="ngModel"
+          [class.is-invalid]="phone.invalid && (phone.dirty || phone.touched)"
+        />
+        <div class="invalid-feedback" *ngIf="phone.errors && (phone.dirty || phone.touched)">
+          <div *ngIf="phone.errors['pattern']">Enter a valid phone number.</div>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label for="password" class="form-label fw-semibold">Password</label>
+        <input
+          type="password"
+          id="password"
+          class="form-control"
+          placeholder="Create a password"
+          required
+          name="password"
+          ngModel
+          minlength="6"
+          #password="ngModel"
+          [class.is-invalid]="password.invalid && (password.dirty || password.touched)"
+        />
+        <div class="invalid-feedback" *ngIf="password.errors && (password.dirty || password.touched)">
+          <div *ngIf="password.errors['required']">Password is required.</div>
+          <div *ngIf="password.errors['minlength']">Password must be at least 6 characters.</div>
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="mb-3">
+        <label for="confirmPassword" class="form-label fw-semibold">Confirm Password</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          class="form-control"
+          placeholder="Confirm your password"
+          required
+          name="confirmPassword"
+          ngModel
+          #confirmPassword="ngModel"
+          [class.is-invalid]="(confirmPassword.dirty || confirmPassword.touched) && (confirmPassword.value !== password.value)"
+        />
+        <div class="invalid-feedback" *ngIf="(confirmPassword.dirty || confirmPassword.touched) && (confirmPassword.value !== password.value)">
+          Passwords do not match.
+        </div>
+      </div>
+
+      <!-- Terms and Conditions -->
+      <div class="form-check mb-3">
+        <input type="checkbox" id="terms" class="form-check-input" required name="terms" ngModel #terms="ngModel" />
+        <label class="form-check-label" for="terms">
+          I agree to the <a href="#" class="text-primary text-decoration-none">terms & conditions</a>
+        </label>
+      </div>
+
+      <!-- Register Button -->
+      <button
+        type="submit"
+        class="btn btn-primary w-100 rounded-pill"
+        [disabled]="signupForm.invalid || (confirmPassword.value !== password.value)"
+      >
+        Register
+      </button>
+
+      <!-- Login Link -->
+      <p class="text-center mt-3 mb-0">
+        Already have an account?
+        <a [routerLink]="'/user/login'" class="text-decoration-none text-primary fw-semibold">Login</a>
+      </p>
+
+    </form>
+  </div>
+</div>

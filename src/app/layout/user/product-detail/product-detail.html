@@ -1,0 +1,194 @@
+<section class="product-detail py-5">
+  <div class="container" style="max-width: 1000px;">
+    <!-- Loading State -->
+    <div *ngIf="loading()" class="text-center text-muted py-4">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2">Loading...</p>
+    </div>
+
+    <!-- Product Details -->
+    <div *ngIf="!loading() && product() as p" class="row g-4 align-items-start">
+      <!-- Left: Images -->
+      <div class="col-md-6">
+        <div class="position-relative overflow-hidden rounded-4 bg-light" style="aspect-ratio: 1/1;">
+          <img
+            *ngIf="currentImage() as img"
+            [src]="img"
+            alt="product"
+            class="w-100 h-100 object-fit-cover"
+          />
+        </div>
+
+        <!-- Thumbnail Gallery -->
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <img
+            *ngFor="let img of images(); let i = index"
+            [src]="img"
+            alt="thumb"
+            class="rounded-3 border cursor-pointer"
+            style="width: 64px; height: 64px; object-fit: cover; cursor:pointer;"
+            (click)="imageIndex.set(i)"
+          />
+        </div>
+      </div>
+
+      <!-- Right: Product Info -->
+      <div class="col-md-6 d-flex flex-column gap-3">
+        <h2 class="fw-bold">{{ p.name || p.title }}</h2>
+        <p class="fs-5 text-muted">{{ p.price | currency }}</p>
+
+        <!-- Size Selection -->
+        <div>
+          <h6 class="fw-semibold mb-2">Size</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              *ngFor="let s of sizes()"
+              type="button"
+              (click)="selectSize(s)"
+              [class.active]="selectedSize() === s"
+              class="btn btn-outline-secondary rounded-pill px-3 py-1"
+            >
+              {{ s | uppercase }}
+            </button>
+          </div>
+
+          <div
+            *ngIf="lowStockWarning() as warn"
+            class="alert alert-warning mt-3 py-2 mb-0 rounded-3"
+            role="alert"
+          >
+            {{ warn }}
+          </div>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <button
+            type="button"
+            (click)="decrease()"
+            class="btn btn-light border rounded-3"
+            style="width: 36px; height: 36px;"
+          >
+            -
+          </button>
+          <div class="text-center fw-semibold" style="min-width: 40px;">{{ qty() }}</div>
+          <button
+            type="button"
+            (click)="increase()"
+            class="btn btn-light border rounded-3"
+            style="width: 36px; height: 36px;"
+          >
+            +
+          </button>
+        </div>
+
+        <!-- Add to Cart -->
+        <div class="mt-3">
+          <button
+            type="button"
+            (click)="addToCart()"
+            class="btn btn-dark rounded-3 px-4 py-2 fw-semibold"
+          >
+            Add to Cart
+          </button>
+        </div>
+
+        <!-- Washing Instructions -->
+        <div class="mt-4">
+          <h5>Washing Instructions</h5>
+          <p class="text-muted">
+            {{ p.washingInstructions || 'Wash with similar colors. Cold wash. Do not bleach. Tumble dry low. Iron on low heat.' }}
+          </p>
+        </div>
+
+        <!-- Size Chart -->
+        <div>
+          <h5>Size Chart</h5>
+          <img
+            *ngIf="p.sizeChartImage as chart"
+            [src]="chart"
+            alt="Size chart"
+            class="img-fluid rounded-3 border"
+          />
+          <p *ngIf="!p.sizeChartImage" class="text-muted fst-italic">
+            Size chart not available.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews Section -->
+<section class="reviews py-5 border-top">
+  <div class="container" style="max-width: 1000px;">
+    <h3 class="fw-bold mb-3">Reviews</h3>
+
+    <div *ngIf="reviewsLoading()" class="text-muted">Loading reviews...</div>
+    <div *ngIf="!reviewsLoading() && reviews().length === 0" class="text-muted">
+      No reviews yet. Be the first to write one.
+    </div>
+
+    <!-- Review Cards -->
+    <div *ngFor="let r of reviews()" class="card border-0 shadow-sm rounded-4 mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <strong>{{ r.name || 'Anonymous' }}</strong>
+          <span *ngIf="r.rating" class="text-warning fw-semibold">★ {{ r.rating }}/5</span>
+        </div>
+        <p class="mt-2 mb-0">{{ r.comment || r.message }}</p>
+        <div *ngIf="isAdmin" class="mt-2 text-end">
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteReview(r)">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Write Review Form -->
+    <div class="mt-4 pt-3 border-top">
+      <h4 class="fw-semibold mb-3">Write a Review</h4>
+      <form class="d-grid gap-3" style="max-width: 600px;">
+        <input
+          type="text"
+          class="form-control rounded-3"
+          placeholder="Your name"
+          [value]="yourName()"
+          (input)="yourName.set($any($event.target).value)"
+        />
+
+        <textarea
+          rows="3"
+          class="form-control rounded-3"
+          placeholder="Your review"
+          [value]="yourMessage()"
+          (input)="yourMessage.set($any($event.target).value)"
+        ></textarea>
+
+        <div>
+          <label class="form-label">Rating (optional)</label>
+          <select
+            class="form-select rounded-3"
+            [value]="yourRating() ?? ''"
+            (change)="yourRating.set($any($event.target).value ? +$any($event.target).value : null)"
+          >
+            <option value="">No rating</option>
+            <option [value]="5">5</option>
+            <option [value]="4">4</option>
+            <option [value]="3">3</option>
+            <option [value]="2">2</option>
+            <option [value]="1">1</option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          (click)="submitTestimonial()"
+          class="btn btn-dark rounded-3 px-4 py-2 fw-semibold w-auto"
+        >
+          Submit Review
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

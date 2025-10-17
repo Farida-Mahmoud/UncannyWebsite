@@ -1,0 +1,39 @@
+<section class="cart">
+  <header>
+    <h1>Your Cart</h1>
+  </header>
+
+  <div *ngIf="cart.notice()" style="background:#e8f1ff;color:#225; padding:8px 12px; border-radius:8px; margin-bottom:8px;">
+    {{ cart.notice() }}
+  </div>
+  <div *ngIf="items().length === 0" style="opacity:.7;">Your cart is empty.</div>
+
+  <div *ngIf="items().length > 0" class="cart-list" style="display:grid; gap:12px;">
+    <div class="cart-item" *ngFor="let i of items()" style="display:grid; grid-template-columns: 1fr auto auto auto auto; gap:10px; align-items:center; border:1px solid #eaeaea; border-radius:10px; padding:10px;">
+      <div>
+        <div><strong>{{ i.name }}</strong></div>
+        <small style="opacity:.7;">Unit price: {{ i.price | currency }}</small>
+      </div>
+      <div style="display:flex; gap:.25rem; align-items:center;">
+        <button type="button" (click)="decrease(i.id)">-</button>
+        <div style="min-width:2ch; text-align:center;">{{ i.qty }}</div>
+        <button type="button" (click)="increase(i.id)">+</button>
+      </div>
+      <div>=</div>
+      <div>{{ (i.qty * i.price) | currency }}</div>
+      <div>
+        <button type="button" (click)="remove(i.id)" class="btn-delete">Remove</button>
+      </div>
+    </div>
+
+    <div class="cart-summary" style="display:flex; justify-content:flex-end; gap:2rem; border-top:1px solid #eaeaea; padding-top:12px;">
+      <div><strong>Total items:</strong> {{ totalQuantity() }}</div>
+      <div><strong>Total price:</strong> {{ totalPrice() | currency }}</div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="button" (click)="proceedToPayment()" [disabled]="items().length === 0">Proceed to Payment</button>
+    </div>
+  </div>
+</section>
+<p>cart works!</p>

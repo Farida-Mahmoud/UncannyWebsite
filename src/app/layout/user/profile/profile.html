@@ -1,0 +1,13 @@
+<section style="max-width:800px;margin:0 auto;padding:16px;display:grid;gap:12px;">
+  <h2 style="margin:0;">My Profile</h2>
+
+  <div style="display:grid;gap:6px;padding:12px;border:1px solid #eee;border-radius:8px;background:#fff;">
+    <div><strong>Name:</strong> {{ name || 'Guest' }}</div>
+    <div><strong>Email:</strong> {{ email || 'Not set' }}</div>
+  </div>
+
+  <nav style="display:flex;gap:10px;flex-wrap:wrap;">
+    <a routerLink="/user/orders" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;background:#fafafa;text-decoration:none;color:inherit;">My Orders</a>
+    <button type="button" (click)="signOut()" style="padding:8px 12px;border:1px solid #222;border-radius:8px;background:#111;color:#fff;">Sign out</button>
+  </nav>
+</section>

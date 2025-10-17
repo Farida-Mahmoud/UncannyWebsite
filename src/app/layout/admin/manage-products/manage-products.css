@@ -1,0 +1,137 @@
+.dashboard {
+  --bg: #0b1220;
+  --panel: #121a2b;
+  --panel-2: #0e1626;
+  --text: #e6eefc;
+  --muted: #9bb0d3;
+  --brand: #5b8cff;
+  --brand-2: #7acfff;
+  --ring: rgba(123, 178, 255, 0.45);
+
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  color: var(--text);
+  background: radial-gradient(1100px 600px at 20% -10%, rgba(91, 140, 255, 0.15), transparent),
+              radial-gradient(900px 500px at 100% 0%, rgba(122, 207, 255, 0.12), transparent),
+              var(--bg);
+  min-height: 100dvh;
+}
+
+.dashboard__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.dashboard__title { margin: 0; font-size: 28px; line-height: 1.2; }
+.dashboard__subtitle { margin-top: 6px; color: var(--muted); }
+
+.section-title {
+  margin-bottom: 14px;
+  font-size: 16px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.dashboard__panel {
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  border: 1px solid rgba(123, 178, 255, 0.15);
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+button {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+  background: linear-gradient(90deg, var(--brand), var(--brand-2));
+  color: #fff;
+}
+
+button:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(91, 140, 255, 0.3); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  text-decoration: none;
+  border: 1px solid var(--brand);
+  color: var(--brand);
+  background: transparent;
+}
+
+.btn-secondary:hover { transform: translateY(-2px); background: rgba(91, 140, 255, 0.15); box-shadow: 0 10px 24px rgba(91, 140, 255, 0.15); }
+.btn-back { background: linear-gradient(180deg, rgba(91, 140, 255, 0.12), rgba(91, 140, 255, 0.05)); box-shadow: 0 6px 18px rgba(91, 140, 255, 0.15), 0 0 0 3px rgba(123, 178, 255, 0.12) inset; }
+.btn-back::before { content: '←'; font-size: 14px; color: var(--brand-2); }
+.btn-delete { background: #ff4b4b; color: white; }
+.btn-delete:hover { background: #ff6e6e; }
+
+.loading, .empty { color: var(--muted); font-style: italic; margin-top: 12px; text-align: center; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { border-bottom: 1px solid rgba(91, 140, 255, 0.15); padding: 10px 8px; }
+thead th { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+
+.pagination button { min-width: 80px; }
+
+@media (max-width: 768px) {
+  .dashboard { padding: 16px; }
+  .dashboard__panel { padding: 24px; }
+  button { width: 100%; }
+}
+/* Glowing focus effect for inputs, selects, and textareas */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 8px var(--brand);
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+}
+
+/* Smooth hover for buttons */
+.btn:hover,
+.btn-secondary:hover,
+.btn-delete:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+  transition: all 0.2s ease;
+}
+
+/* Optional: Make placeholder text slightly dimmer */
+::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Match the table & panel borders with theme */
+.table {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.table th,
+.table td {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dashboard__panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.5rem;
+  background-color: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(8px);
+}
+

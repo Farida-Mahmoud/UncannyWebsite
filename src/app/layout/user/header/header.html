@@ -1,0 +1,106 @@
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+    <div class="container">
+      <!-- Brand -->
+      <a class="navbar-brand fw-bold text-primary" [routerLink]="'/user/home'">
+        Uncanny Shop
+      </a>
+
+      <!-- Toggler for mobile -->
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNavbar"
+        aria-controls="mainNavbar"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navbar links -->
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+
+          <!-- Home -->
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="'/user/home'">Home</a>
+          </li>
+
+          <!-- Products -->
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="'/user/products'">Products</a>
+          </li>
+
+          <!-- Categories Dropdown with subcategory hover menus -->
+          <li class="nav-item dropdown">
+            <a
+              class="nav-link dropdown-toggle"
+              href="#"
+              id="categoriesDropdown"
+              role="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              Categories
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="categoriesDropdown">
+              <li><a class="dropdown-item" [routerLink]="'/user/categories'">All Categories</a></li>
+              <li><a class="dropdown-item" [routerLink]="'/user/subcategories'">Subcategories</a></li>
+              <li><hr class="dropdown-divider" /></li>
+
+              <!-- Dynamic categories, each with a hover submenu of subcategories -->
+              <li class="dropdown-submenu" *ngFor="let c of categories()">
+                <a class="dropdown-item dropdown-toggle" href="#">
+                  {{ c.name || c.slug }}
+                </a>
+                <ul class="dropdown-menu">
+                  <li *ngFor="let s of (subcategoriesByCategory()[(c.id || c._id)] || [])">
+                    <a
+                      class="dropdown-item"
+                      [routerLink]="'/user/products'"
+                      [queryParams]="{ category: (c.id || c._id), subcategory: (s.id || s._id) }"
+                    >
+                      {{ s.name || s.slug }}
+                    </a>
+                  </li>
+                  <li *ngIf="(subcategoriesByCategory()[(c.id || c._id)] || []).length === 0">
+                    <span class="dropdown-item disabled">No subcategories</span>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+
+          <!-- Orders -->
+          <li class="nav-item">
+            <a class="nav-link" [routerLink]="'/user/orders'">Orders</a>
+          </li>
+
+          <!-- Profile / Login -->
+          <li class="nav-item" *ngIf="auth.isAuthenticated()">
+            <a class="nav-link" [routerLink]="'/user/profile'">Profile</a>
+          </li>
+          <li class="nav-item" *ngIf="!auth.isAuthenticated()">
+            <a class="nav-link" [routerLink]="'/user/login'">Login</a>
+          </li>
+
+          <!-- Cart -->
+          <li class="nav-item position-relative">
+            <a class="nav-link" [routerLink]="'/user/cart'">
+              <i class="bi bi-cart3"></i> Cart
+              <span
+                *ngIf="cart.totalQuantity() > 0"
+                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              >
+                {{ cart.totalQuantity() }}
+              </span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

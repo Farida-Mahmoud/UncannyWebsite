@@ -1,0 +1,10 @@
+/* Basic checkout styles; adjust to your design system */
+.checkout {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+.checkout header { display:flex; justify-content:space-between; align-items:center; }
+.checkout .summary { border: 1px solid #eaeaea; border-radius: 10px; padding: 12px; }
+.checkout button { padding: 10px 16px; border-radius: 8px; border: none; background: #5b8cff; color: #fff; cursor: pointer; }
+.checkout button:hover { background: #4576ea; }

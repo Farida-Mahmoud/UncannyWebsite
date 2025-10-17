@@ -1,0 +1,97 @@
+<section class="dashboard">
+  <header class="dashboard__header">
+    <div>
+      <h1 class="dashboard__title">Manage Users</h1>
+      <p class="dashboard__subtitle">View users, roles, and account controls</p>
+    </div>
+    <nav>
+      <a [routerLink]="'/admin/dashboard-home'" class="btn-secondary">Back to Dashboard</a>
+    </nav>
+  </header>
+
+  <section class="dashboard__panel">
+    <h2 class="section-title">Users</h2>
+
+    <div class="actions" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; align-items:center;">
+      <button (click)="load()" [disabled]="loading()">Refresh</button>
+      <span style="opacity:.8;">Page {{ page() }} / {{ totalPages() }}</span>
+      <div class="pagination" style="gap:.5rem; display:flex; align-items:center;">
+        <button type="button" (click)="prevPage()" [disabled]="page() <= 1 || loading()">Prev</button>
+        <button type="button" (click)="nextPage()" [disabled]="page() >= totalPages() || loading()">Next</button>
+      </div>
+      <label style="margin-left:auto;">Page size
+        <select [value]="pageSize()" (change)="setPageSize(+$any($event.target).value)" [disabled]="loading()">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+        </select>
+      </label>
+    </div>
+
+    <div *ngIf="loading()" class="loading">Loading users...</div>
+    <div *ngIf="!loading() && items().length === 0" class="empty">No users found</div>
+
+    <div *ngIf="!loading() && items().length > 0" class="users-list" style="display:grid; gap:12px;">
+      <div class="user-card" *ngFor="let u of itemsPaged()" style="padding:12px; border:1px solid rgba(123,178,255,.15); border-radius:12px; background: linear-gradient(180deg, rgba(18,26,43,.6), rgba(14,22,38,.6));">
+        <div style="display:grid; grid-template-columns: 1.2fr 1fr 1fr 1fr auto; gap:12px; align-items:center;">
+          <div>
+            <div><strong>{{ u.name || (u.firstName + ' ' + u.lastName) || 'Unnamed' }}</strong></div>
+            <div style="opacity:.8; font-size:13px;">{{ u.email }}</div>
+            <div style="margin-top:6px; display:flex; align-items:center; gap:.5rem;">
+              <span>Password:</span>
+              <code style="padding:4px 6px; border-radius:6px; background: rgba(10,16,28,.6);">{{ isPwdShown(u) ? (u.password || '••••••••') : '••••••••' }}</code>
+              <button type="button" class="btn-secondary" (click)="togglePwd(u.id || u._id)">{{ isPwdShown(u) ? 'Hide' : 'Show' }}</button>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; opacity:.8;">Orders</label>
+            <div>{{ ordersCount(u) }}</div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; opacity:.8;">Contact</label>
+            <div>{{ u.phone || u.phoneNumber || '—' }}</div>
+            <div style="opacity:.8; font-size:12px;">{{ u.gender || '—' }}</div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; opacity:.8;">Account</label>
+            <div style="display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
+              <label>Role
+                <select [value]="u.role || 'user'" (change)="setRole(u.id || u._id, $any($event.target).value)" [disabled]="loading()">
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+              <label>Banned
+                <select [value]="u.banned ? 'true' : 'false'" (change)="setBanned(u.id || u._id, $any($event.target).value === 'true')" [disabled]="loading()">
+                  <option value="false">No</option>
+                  <option value="true">Yes</option>
+                </select>
+              </label>
+              <label>Active
+                <select [value]="u.active ? 'true' : 'false'" (change)="setActive(u.id || u._id, $any($event.target).value === 'true')" [disabled]="loading()">
+                  <option value="true">Active</option>
+                  <option value="false">Inactive</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:12px; opacity:.8;">Activity</label>
+            <div style="opacity:.9; font-size:13px;">Last login: {{ (u.lastLogin || u.lastLoginAt) | date:'medium' }}</div>
+            <div style="opacity:.9; font-size:13px;">Joined: {{ (u.createdAt || u.joinedAt) | date:'medium' }}</div>
+          </div>
+
+          <div style="display:flex; gap:.5rem; justify-content:flex-end;">
+            <button class="btn-delete" type="button" (click)="remove(u.id || u._id)" [disabled]="loading()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
+<p>manage-users works!</p>

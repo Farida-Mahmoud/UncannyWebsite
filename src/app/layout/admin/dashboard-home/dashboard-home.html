@@ -1,0 +1,53 @@
+<section class="dashboard">
+  <header class="dashboard__header">
+    <div>
+      <h1 class="dashboard__title">Admin Dashboard</h1>
+      <p class="dashboard__subtitle">Quick overview and shortcuts</p>
+    </div>
+  </header>
+
+  <section class="dashboard__stats" aria-label="Key statistics">
+    <div class="stat-card">
+      <div class="stat-card__value">{{ productsCount }}</div>
+      <div class="stat-card__label">Products</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__value">{{ ordersCount }}</div>
+      <div class="stat-card__label">Orders</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__value">{{ categoriesCount }}</div>
+      <div class="stat-card__label">Categories</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__value">{{ testimonialsCount }}</div>
+      <div class="stat-card__label">Testimonials</div>
+    </div>
+  </section>
+
+  <section class="dashboard__links" aria-label="Management shortcuts">
+    <h2 class="section-title">Manage</h2>
+    <div class="links-grid">
+      <a
+        class="link-card"
+        *ngFor="let l of links"
+        [routerLink]="l.path"
+        [attr.aria-label]="l.label"
+      >
+        <span class="link-card__label">{{ l.label }}</span>
+        <span class="link-card__arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="dashboard__activity" aria-label="Recent activity">
+    <h2 class="section-title">Recent Activity</h2>
+    <ul class="activity-list">
+      <li class="activity-item" *ngFor="let item of recentActivity">
+        <span class="dot"></span>
+        <span>{{ item.message }}</span>
+        <time>{{ timeAgo(item.at) }}</time>
+      </li>
+    </ul>
+  </section>
+</section>

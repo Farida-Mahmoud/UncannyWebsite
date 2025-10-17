@@ -1,0 +1,178 @@
+<section class="dashboard container-fluid py-4">
+  <header class="dashboard__header mb-4 d-flex flex-wrap justify-content-between align-items-end">
+    <div>
+      <h1 class="dashboard__title">Manage Orders</h1>
+      <p class="dashboard__subtitle">Review, filter, update, and delete orders</p>
+    </div>
+    <nav>
+      <a [routerLink]="'/admin/dashboard-home'" class="btn-secondary btn-back">Back to Dashboard</a>
+    </nav>
+  </header>
+
+  <!-- Orders Panel -->
+  <section class="dashboard__panel mb-4">
+    <h2 class="section-title">Orders</h2>
+
+    <div *ngIf="loading()" class="loading">Loading orders...</div>
+
+    <!-- Controls -->
+    <div class="controls row g-3 align-items-center mb-3">
+      <div class="col-auto">
+        <button class="btn btn-primary" (click)="load()" [disabled]="loading()">Refresh</button>
+      </div>
+
+      <div class="col-auto">
+        <label class="form-label mb-0">Status</label>
+        <select class="form-select"
+                [value]="statusFilter()"
+                (change)="setStatusFilter($any($event.target).value)"
+                [disabled]="loading()">
+          <option value="">All</option>
+          <option value="processing">Processing</option>
+          <option value="pending">Pending</option>
+          <option value="preparing">Preparing</option>
+          <option value="shipped">Shipped</option>
+          <option value="received">Received</option>
+          <option value="canceled_by_admin">Canceled by admin</option>
+          <option value="canceled_by_customer">Canceled by customer</option>
+        </select>
+      </div>
+
+      <div class="col-auto">
+        <label class="form-label mb-0">Sort by</label>
+        <select class="form-select"
+                [value]="sortBy()"
+                (change)="setSort($any($event.target).value, sortDir())"
+                [disabled]="loading()">
+          <option value="date">Date</option>
+          <option value="total">Total</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+
+      <div class="col-auto">
+        <label class="form-label mb-0">Direction</label>
+        <select class="form-select"
+                [value]="sortDir()"
+                (change)="setSort(sortBy(), $any($event.target).value)"
+                [disabled]="loading()">
+          <option value="asc">Asc</option>
+          <option value="desc">Desc</option>
+        </select>
+      </div>
+
+      <div class="col-auto">
+        <label class="form-label mb-0">Page size</label>
+        <select class="form-select"
+                [value]="pageSize()"
+                (change)="setPageSize(+$any($event.target).value)"
+                [disabled]="loading()">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+          <option [value]="50">50</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- No Orders -->
+    <div *ngIf="!loading() && items().length === 0" class="empty">No orders found</div>
+
+    <!-- Orders Table -->
+    <div *ngIf="!loading() && items().length > 0" class="orders">
+      <div class="table-responsive">
+        <table class="table table-dark table-striped align-middle text-light">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let o of items()">
+              <td>{{ o.date | date:'medium' }}</td>
+              <td>{{ o.total | currency }}</td>
+              <td>
+                <span class="badge px-3 py-2 text-uppercase fw-semibold"
+                      [ngClass]="{
+                        'bg-warning': o.status === 'pending',
+                        'bg-secondary': o.status === 'processing',
+                        'bg-primary': o.status === 'preparing',
+                        'bg-info': o.status === 'shipped',
+                        'bg-success': o.status === 'received',
+                        'bg-danger': o.status === 'canceled_by_admin' || o.status === 'canceled_by_customer'
+                      }">
+                  {{ o.status.replace('_', ' ') }}
+                </span>
+              </td>
+              <td class="d-flex flex-wrap gap-2">
+                <button class="btn btn-sm btn-primary" (click)="viewDetails(o.id)" [disabled]="loading()">Details</button>
+
+                <div class="input-group input-group-sm w-auto">
+                  <select #statusRef class="form-select">
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="preparing">Preparing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="received">Received</option>
+                    <option value="canceled_by_admin">Canceled by admin</option>
+                    <option value="canceled_by_customer">Canceled by customer</option>
+                  </select>
+                  <button class="btn btn-success" (click)="updateStatus(o.id, $any(statusRef.value))" [disabled]="loading()">Update</button>
+                </div>
+
+                <button class="btn btn-sm btn-danger btn-delete" (click)="remove(o.id)" [disabled]="loading()">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination d-flex justify-content-center align-items-center gap-2 mt-3">
+        <button class="btn btn-outline-light" (click)="setPage(page() - 1)" [disabled]="loading() || page() <= 1">Prev</button>
+        <span>Page {{ page() }}</span>
+        <button class="btn btn-outline-light" (click)="setPage(page() + 1)" [disabled]="loading() || (items().length < pageSize())">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Details Panel -->
+  <section class="dashboard__panel" *ngIf="selectedOrder() as sel">
+    <h2 class="section-title">Order Details</h2>
+
+    <div class="mb-3">
+      <div><strong>Order ID:</strong> {{ sel.id }}</div>
+      <div><strong>Status:</strong> {{ sel.status.replace('_',' ') }}</div>
+      <div><strong>Date:</strong> {{ sel.date | date:'medium' }}</div>
+      <div><strong>Total:</strong> {{ sel.total | currency }}</div>
+      <div><strong>User:</strong> {{ sel.user?.email }} • {{ sel.user?.phone }}</div>
+      <div><strong>Address:</strong> {{ sel.user?.address }}</div>
+      <div><strong>Payment:</strong> {{ sel.user?.paymentMethod }}</div>
+      <div *ngIf="sel.notes"><strong>Notes:</strong> {{ sel.notes }}</div>
+    </div>
+
+    <h3 class="section-title">Items</h3>
+    <div *ngIf="!sel.items || sel.items.length === 0" class="empty">No items</div>
+    <table *ngIf="sel.items && sel.items.length" class="table table-dark table-hover text-light align-middle">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Size</th>
+          <th>Quantity</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let it of sel.items">
+          <td>{{ it.product?.name || it.product?.title || it.product?._id || '—' }}</td>
+          <td>{{ it.size || '—' }}</td>
+          <td>{{ it.quantity }}</td>
+          <td>{{ it.price | currency }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</section>

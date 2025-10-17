@@ -1,0 +1,10 @@
+<div class="user-theme">
+  <app-header *ngIf="!hideChrome"></app-header>
+  <main class="container" style="padding-top:16px; padding-bottom:16px;">
+    <div *ngIf="hideChrome" style="display:flex;justify-content:flex-end;">
+      <a [routerLink]="'/user/home'" class="btn btn-link">Go back to home</a>
+    </div>
+    <router-outlet></router-outlet>
+  </main>
+  <app-footer *ngIf="!hideChrome"></app-footer>
+</div>

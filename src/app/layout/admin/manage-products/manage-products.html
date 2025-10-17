@@ -1,0 +1,322 @@
+<section class="dashboard py-4">
+  <div class="container">
+    <!-- Header -->
+    <header class="dashboard__header mb-4">
+      <div>
+        <h1 class="dashboard__title">Manage Products</h1>
+        <p class="dashboard__subtitle">
+          Create, update, toggle availability, and delete products
+        </p>
+      </div>
+      <nav>
+        <a [routerLink]="'/admin/dashboard-home'" class="btn-secondary btn-back">
+          Back to Dashboard
+        </a>
+      </nav>
+    </header>
+
+    <!-- Products Panel -->
+    <section class="dashboard__panel mb-5">
+      <h2 class="section-title">Products</h2>
+
+      <!-- Loading -->
+      <div *ngIf="loading()" class="text-center text-muted py-3">Loading products...</div>
+
+      <!-- Controls -->
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <button class="btn" (click)="load()" [disabled]="loading()">Refresh</button>
+
+        <div class="d-flex flex-column">
+          <label class="form-label">Name</label>
+          <input
+            type="text"
+            class="form-control bg-transparent text-white border-secondary"
+            [value]="nameFilter()"
+            (input)="setNameFilter($any($event.target).value)"
+            placeholder="Search name"
+          />
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="form-label">Availability</label>
+          <select
+            class="form-select bg-transparent text-white border-secondary"
+            [value]="availabilityFilter()"
+            (change)="setAvailabilityFilter($any($event.target).value)"
+            [disabled]="loading()"
+          >
+            <option value="all">All</option>
+            <option value="true">Available</option>
+            <option value="false">Unavailable</option>
+          </select>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="form-label">Sort by</label>
+          <select
+            class="form-select bg-transparent text-white border-secondary"
+            [value]="sortBy()"
+            (change)="setSort($any($event.target).value, sortDir())"
+            [disabled]="loading()"
+          >
+            <option value="date">Date</option>
+            <option value="price">Price</option>
+            <option value="name">Name</option>
+            <option value="stock">Stock</option>
+          </select>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="form-label">Direction</label>
+          <select
+            class="form-select bg-transparent text-white border-secondary"
+            [value]="sortDir()"
+            (change)="setSort(sortBy(), $any($event.target).value)"
+            [disabled]="loading()"
+          >
+            <option value="asc">Asc</option>
+            <option value="desc">Desc</option>
+          </select>
+        </div>
+
+        <div class="d-flex flex-column">
+          <label class="form-label">Page size</label>
+          <select
+            class="form-select bg-transparent text-white border-secondary"
+            [value]="pageSize()"
+            (change)="setPageSize(+$any($event.target).value)"
+            [disabled]="loading()"
+          >
+            <option [value]="5">5</option>
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+            <option [value]="50">50</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div *ngIf="!loading() && items().length === 0" class="text-center text-muted py-3">
+        No products found
+      </div>
+
+      <!-- Table -->
+      <div *ngIf="!loading() && items().length > 0" class="table-responsive">
+        <table class="table table-bordered align-middle text-white">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Available</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of items()">
+              <td>{{ p.name }}</td>
+              <td>{{ p.price | currency }}</td>
+              <td>{{ p.stock }}</td>
+              <td>{{ p.available ? 'Yes' : 'No' }}</td>
+              <td>{{ p.createdAt | date:'medium' }}</td>
+              <td>
+                <div class="d-flex flex-wrap gap-2">
+                  <button class="btn btn-sm" (click)="edit(p)" [disabled]="loading()">Edit</button>
+                  <button class="btn btn-sm" (click)="toggleAvailability(p)" [disabled]="loading()">Toggle</button>
+                  <button class="btn btn-sm btn-delete" (click)="remove(p.id)" [disabled]="loading()">Delete</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="d-flex justify-content-center align-items-center gap-2 mt-3">
+        <button class="btn btn-sm" (click)="setPage(page() - 1)" [disabled]="loading() || page() <= 1">Prev</button>
+        <span>Page {{ page() }}</span>
+        <button class="btn btn-sm" (click)="setPage(page() + 1)" [disabled]="loading() || (items().length < pageSize())">Next</button>
+      </div>
+    </section>
+
+    <!-- Form Panel -->
+    <section class="dashboard__panel">
+      <h2 class="section-title">{{ isEditing() ? 'Update Product' : 'Create Product' }}</h2>
+
+      <div *ngIf="msgSuccess()" style="margin-bottom:8px;color:#064e3b;background:#d1fae5;border:1px solid #a7f3d0;padding:8px 12px;border-radius:8px;">{{ msgSuccess() }}</div>
+      <div *ngIf="msgError()" style="margin-bottom:8px;color:#991b1b;background:#fee2e2;border:1px solid #fecaca;padding:8px 12px;border-radius:8px;">{{ msgError() }}</div>
+
+      <form (ngSubmit)="submit()" class="row g-3">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label">Name</label>
+            <input
+              type="text"
+              class="form-control bg-transparent text-white border-secondary"
+              [value]="form().name"
+              (input)="setName($any($event.target).value)"
+              required
+            />
+            <small *ngIf="submitted() && !form().name" class="text-warning">Name is required</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Price</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              class="form-control bg-transparent text-white border-secondary"
+              [value]="form().price"
+              (input)="setPrice(+$any($event.target).value)"
+              required
+            />
+            <small *ngIf="submitted() && (form().price == null)" class="text-warning">Price is required</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Stock</label>
+            <input
+              type="number"
+              min="0"
+              class="form-control bg-transparent text-white border-secondary"
+              [value]="form().stock"
+              (input)="setStock(+$any($event.target).value)"
+              required
+            />
+            <small *ngIf="submitted() && (form().stock == null)" class="text-warning">Stock is required</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <select
+              class="form-select bg-transparent text-white border-secondary"
+              [value]="form().category || ''"
+              (change)="onCategoryChanged($any($event.target).value)"
+              required
+            >
+              <option value="">Select category</option>
+              <option *ngFor="let c of categories()" [value]="c.id">{{ c.name }}</option>
+            </select>
+            <small *ngIf="submitted() && !form().category" class="text-warning">Category is required</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Subcategory (optional)</label>
+            <select
+              class="form-select bg-transparent text-white border-secondary"
+              [value]="form().subcategory || ''"
+              (change)="setSubcategory($any($event.target).value)"
+            >
+              <option value="">None</option>
+              <option *ngFor="let s of subcategories()" [value]="s.id">{{ s.name }}</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Available</label>
+            <select
+              class="form-select bg-transparent text-white border-secondary"
+              [value]="form().available ? 'true' : 'false'"
+              (change)="setAvailable($any($event.target).value)"
+            >
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sizes Editor -->
+        <div class="col-12">
+          <label class="form-label d-flex align-items-center justify-content-between">
+            <span>Sizes (optional)</span>
+            <button type="button" class="btn btn-sm" (click)="addSize()">Add size</button>
+          </label>
+          <div *ngIf="(form().sizes || []).length === 0" class="text-muted">No sizes added</div>
+          <div class="table-responsive" *ngIf="(form().sizes || []).length > 0">
+            <table class="table table-sm align-middle table-bordered text-white">
+              <thead>
+                <tr>
+                  <th style="width:50%">Size name</th>
+                  <th style="width:30%">Stock</th>
+                  <th style="width:20%">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let s of form().sizes; let i = index">
+                  <td>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm bg-transparent text-white border-secondary"
+                      [value]="s.name"
+                      (input)="setSizeName(i, $any($event.target).value)"
+                      maxlength="3"
+                      pattern="[A-Za-z]{1,3}"
+                      placeholder="e.g. S, M, L"
+                    />
+                    <small class="text-muted">Up to 3 letters (e.g., S, XL, 3XL → use XXX)</small>
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min="0"
+                      class="form-control form-control-sm bg-transparent text-white border-secondary"
+                      [value]="s.stock"
+                      (input)="setSizeStock(i, +$any($event.target).value)"
+                    />
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-delete" (click)="removeSize(i)">Remove</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <small class="text-muted d-block">Total stock syncs to the sum of sizes.</small>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Details</label>
+          <textarea
+            rows="4"
+            class="form-control bg-transparent text-white border-secondary"
+            [value]="form().details"
+            (input)="setDetails($any($event.target).value)"
+          ></textarea>
+          <small *ngIf="submitted() && !form().details" class="text-warning">Details are required</small>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Images (upload up to 3)</label>
+          <input type="file" class="form-control" accept="image/*" multiple (change)="onFilesSelected($event)" />
+        </div>
+
+        <div *ngIf="previews().length > 0" class="d-flex flex-wrap align-items-center gap-2">
+          <img
+            *ngFor="let src of previews()"
+            [src]="src"
+            alt="preview"
+            class="rounded"
+            style="width:72px; height:72px; object-fit:cover; border:1px solid #eee;"
+          />
+          <button type="button" class="btn-secondary" (click)="clearFiles()">Clear selected images</button>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Images (comma separated URLs)</label>
+          <input
+            type="text"
+            class="form-control bg-transparent text-white border-secondary"
+            [value]="(form().images || []).join(', ')"
+            (input)="setImagesCSV($any($event.target).value)"
+          />
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="submit" class="btn" [disabled]="loading()">
+            {{ isEditing() ? 'Update' : 'Create' }}
+          </button>
+          <button type="button" class="btn-secondary" (click)="resetForm()" [disabled]="loading()">
+            Reset
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</section>

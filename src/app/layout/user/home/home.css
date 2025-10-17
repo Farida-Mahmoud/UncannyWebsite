@@ -1,0 +1,22 @@
+.home { display: grid; gap: 16px; padding: 16px; }
+.home__header { display: flex; justify-content: space-between; align-items: center; }
+.home__notice { background: #e8f1ff; color: #223; padding: 8px 12px; border-radius: 8px; }
+
+.home__search { display: grid; gap: 8px; }
+.home__search input[type="search"] { padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; }
+.muted { opacity: .7; }
+
+.search-results { display: grid; gap: 10px; padding: 10px; border: 1px solid #eee; border-radius: 10px; }
+.search-group { display: grid; gap: 6px; }
+.search-group h4 { margin: 0; font-size: 14px; color: #555; text-transform: uppercase; letter-spacing: .06em; }
+.search-group a { text-decoration: none; color: #0366d6; }
+
+.section { display: grid; gap: 12px; }
+.grid { display: grid; gap: 12px; }
+.grid--categories { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.grid--testimonials { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+.card { padding: 12px; border: 1px solid #eee; border-radius: 10px; text-decoration: none; color: inherit; }
+.quote { border: 1px solid #eee; border-radius: 10px; padding: 12px; }
+.quote p { margin: 0 0 8px; }
+.quote footer { opacity: .8; }

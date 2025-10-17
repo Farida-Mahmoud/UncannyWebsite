@@ -1,0 +1,129 @@
+<section class="faqs py-4">
+  <div class="container">
+    <!-- Header -->
+    <header class="text-center mb-4">
+      <h1 class="fw-bold text-primary">Frequently Asked Questions</h1>
+      <p class="text-muted">Find answers to common questions or ask your own below.</p>
+    </header>
+
+    <!-- Loading & Empty States -->
+    <div *ngIf="loading()" class="text-center py-3">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2 text-muted">Loading FAQs...</p>
+    </div>
+
+    <div *ngIf="!loading() && items().length === 0" class="text-center text-muted">
+      No FAQs available yet.
+    </div>
+
+    <!-- FAQ List -->
+    <div *ngIf="!loading() && items().length > 0" class="accordion mb-4" id="faqAccordion">
+      <div
+        class="accordion-item border-0 shadow-sm mb-2 rounded-3"
+        *ngFor="let f of items(); let i = index"
+      >
+        <h2 class="accordion-header" [id]="'heading' + i">
+          <button
+            class="accordion-button collapsed fw-semibold"
+            type="button"
+            data-bs-toggle="collapse"
+            [attr.data-bs-target]="'#collapse' + i"
+            aria-expanded="false"
+            [attr.aria-controls]="'collapse' + i"
+          >
+            {{ f.question }}
+          </button>
+        </h2>
+        <div
+          [id]="'collapse' + i"
+          class="accordion-collapse collapse"
+          [attr.aria-labelledby]="'heading' + i"
+          data-bs-parent="#faqAccordion"
+        >
+          <div class="accordion-body">
+            {{ f.answer || 'Awaiting answer from support.' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="my-4" />
+
+    <!-- Ask a Question Form -->
+    <section class="ask mt-4">
+      <div class="card shadow-sm border-0 rounded-4 mx-auto" style="max-width: 600px;">
+        <div class="card-body p-4">
+          <h2 class="text-center text-primary mb-3 fw-semibold">Ask a Question</h2>
+
+          <div
+            *ngIf="notice()"
+            class="alert alert-info text-center rounded-3 py-2 mb-3"
+            role="alert"
+          >
+            {{ notice() }}
+          </div>
+
+          <form (submit)="$event.preventDefault(); submit();" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label for="name" class="form-label">Your Name (optional)</label>
+              <input
+                [(ngModel)]="name"
+                name="name"
+                id="name"
+                type="text"
+                class="form-control rounded-3"
+                placeholder="Enter your name"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Your Email (optional)</label>
+              <input
+                [(ngModel)]="email"
+                name="email"
+                id="email"
+                type="email"
+                class="form-control rounded-3"
+                placeholder="Enter your email"
+              />
+            </div>
+
+            <!-- Honeypot -->
+            <input
+              [(ngModel)]="website"
+              name="website"
+              autocomplete="off"
+              tabindex="-1"
+              style="position:absolute; left:-9999px; opacity:0; height:0; width:0;"
+            />
+
+            <div class="mb-3">
+              <label for="question" class="form-label">Your Question</label>
+              <textarea
+                [(ngModel)]="question"
+                name="question"
+                id="question"
+                rows="4"
+                class="form-control rounded-3"
+                placeholder="Type your question..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="d-grid">
+              <button
+                type="submit"
+                class="btn btn-primary rounded-3 py-2 fw-semibold"
+                [disabled]="submitting()"
+              >
+                {{ submitting() ? 'Sending...' : 'Send Question' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>

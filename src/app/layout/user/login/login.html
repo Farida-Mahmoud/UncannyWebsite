@@ -1,0 +1,72 @@
+<div class="d-flex justify-content-center align-items-center vh-100 bg-light">
+  <div class="card shadow-lg p-4 rounded-4" style="width: 380px;">
+    <h2 class="text-center mb-4 text-primary fw-bold">Login</h2>
+
+    <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)" novalidate>
+      <!-- Email -->
+      <div class="mb-3">
+        <label for="email" class="form-label fw-semibold">Email address</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control"
+          name="email"
+          ngModel
+          placeholder="Enter your email"
+          required
+          email
+          #email="ngModel"
+          [class.is-invalid]="email.invalid && (email.dirty || email.touched)"
+        />
+        <div class="invalid-feedback" *ngIf="email.errors && (email.dirty || email.touched)">
+          <div *ngIf="email.errors['required']">Email is required.</div>
+          <div *ngIf="email.errors['email']">Enter a valid email.</div>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label for="password" class="form-label fw-semibold">Password</label>
+        <input
+          type="password"
+          id="password"
+          class="form-control"
+          name="password"
+          ngModel
+          placeholder="Enter your password"
+          required
+          minlength="6"
+          #password="ngModel"
+          [class.is-invalid]="password.invalid && (password.dirty || password.touched)"
+        />
+        <div class="invalid-feedback" *ngIf="password.errors && (password.dirty || password.touched)">
+          <div *ngIf="password.errors['required']">Password is required.</div>
+          <div *ngIf="password.errors['minlength']">Password must be at least 6 characters.</div>
+        </div>
+      </div>
+
+      <!-- Remember Me -->
+      <div class="form-check mb-3">
+        <input type="checkbox" id="remember" class="form-check-input" name="remember" ngModel />
+        <label class="form-check-label" for="remember">Remember me</label>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="btn btn-primary w-100 rounded-pill" [disabled]="loginForm.invalid">
+        Login
+      </button>
+
+      <!-- Register Link -->
+      <p class="text-center mt-3 mb-0">
+        Don’t have an account?
+        <a [routerLink]="'/user/signup'" class="text-decoration-none text-primary fw-semibold">Register</a>
+      </p>
+
+      <!-- Continue as Guest -->
+      <p class="text-center mt-2 mb-0">
+        or
+        <button type="button" class="btn btn-link p-0 fw-semibold" (click)="continueAsGuest()">Continue as Guest</button>
+      </p>
+    </form>
+  </div>
+</div>

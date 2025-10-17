@@ -1,0 +1,117 @@
+<section class="home container py-4">
+
+  <!-- Header -->
+  <header class="text-center mb-4">
+    <h1 class="fw-bold text-primary">Welcome to Uncanny Shop</h1>
+  </header>
+
+  <!-- Notice -->
+  <div *ngIf="notice()" class="alert alert-info text-center">
+    {{ notice() }}
+  </div>
+
+  <!-- Search Section -->
+  <section class="mb-5">
+    <div class="input-group mb-2">
+      <input type="search" class="form-control form-control-lg"
+             placeholder="Search categories, subcategories, products..."
+             [value]="searchTerm"
+             (input)="onSearchInput($any($event.target).value)" />
+      <button class="btn btn-outline-primary" type="button">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+
+    <div *ngIf="searching()" class="text-muted">Searching...</div>
+
+    <!-- Search Results -->
+    <div *ngIf="!searching() && (results().categories.length || results().subcategories.length || results().products.length)"
+         class="card mt-3 shadow-sm">
+      <div class="card-body">
+
+        <!-- Categories -->
+        <div *ngIf="results().categories.length" class="mb-3">
+          <h5 class="text-secondary">Categories</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <a *ngFor="let c of results().categories"
+               [routerLink]="'/user/products'"
+               [queryParams]="{ categoryId: (c.id || c._id) }"
+               class="badge bg-light text-dark border">
+              {{ c.name || c.slug }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Subcategories -->
+        <div *ngIf="results().subcategories.length" class="mb-3">
+          <h5 class="text-secondary">Subcategories</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <a *ngFor="let s of results().subcategories"
+               [routerLink]="'/user/products'"
+               [queryParams]="{ subcategoryId: (s.id || s._id) }"
+               class="badge bg-light text-dark border">
+              {{ s.name || s.slug }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Products -->
+        <div *ngIf="results().products.length">
+          <h5 class="text-secondary">Products</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <a *ngFor="let p of results().products"
+               [routerLink]="'/user/products'"
+               [queryParams]="{ q: (p.name || p.title) }"
+               class="badge bg-light text-dark border">
+              {{ p.name || p.title }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="text-center text-muted my-3">Loading...</div>
+
+  <!-- Categories Preview -->
+  <section *ngIf="!loading()" class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="fw-semibold">Shop by Category</h2>
+      <a [routerLink]="'/user/categories'" class="btn btn-outline-primary btn-sm">
+        See all
+      </a>
+    </div>
+
+    <div *ngIf="categories().length === 0" class="text-muted">No categories yet.</div>
+
+    <div *ngIf="categories().length > 0" class="row g-3">
+      <div *ngFor="let c of categories()" class="col-md-4 col-sm-6 col-lg-3">
+        <a [routerLink]="'/user/products'"
+           [queryParams]="{ categoryId: (c.id || c._id) }"
+           class="card text-center shadow-sm border-0 hover-shadow h-100">
+          <div class="card-body">
+            <strong class="text-dark">{{ c.name || c.slug }}</strong>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section *ngIf="!loading()" class="mb-4">
+    <h2 class="fw-semibold mb-3">What customers say</h2>
+
+    <div *ngIf="testimonials().length === 0" class="text-muted">No testimonials yet.</div>
+
+    <div *ngIf="testimonials().length > 0" class="row g-3">
+      <div *ngFor="let t of testimonials()" class="col-md-6 col-lg-4">
+        <blockquote class="blockquote p-3 bg-light border rounded shadow-sm h-100">
+          <p class="mb-2 fst-italic">“{{ t.message || t.text }}”</p>
+          <footer class="blockquote-footer">{{ t.author || t.name || 'Anonymous' }}</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+</section>

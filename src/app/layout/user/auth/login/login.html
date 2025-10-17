@@ -1,0 +1,16 @@
+<section style="max-width:420px;margin:0 auto;padding:16px;display:grid;gap:12px;">
+  <h2 style="margin:0;">Login</h2>
+  <form (ngSubmit)="submit()" #f="ngForm" style="display:grid;gap:10px;">
+    <label>Email
+      <input name="email" [(ngModel)]="email" type="email" required style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+    </label>
+    <label>Password
+      <input name="password" [(ngModel)]="password" type="password" required style="width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;">
+    </label>
+    <div *ngIf="error" style="color:#b91c1c;background:#fee2e2;border:1px solid #fecaca;padding:8px 10px;border-radius:6px;">{{ error }}</div>
+    <button type="submit" style="padding:10px 14px;border:1px solid #222;border-radius:8px;background:#111;color:#fff;">Login</button>
+  </form>
+  <div>
+    Don't have an account? <a routerLink="/user/signup">Sign up</a>
+  </div>
+</section>
